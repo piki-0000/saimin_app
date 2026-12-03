@@ -1,0 +1,51 @@
+<style>
+  body { font-family: sans-serif; background: #17102a; color: #f5eefc; text-align: center; margin: 0; padding: 24px; }
+  .spiral { width: 180px; height: 180px; margin: 16px auto; border-radius: 50%;
+    background: repeating-conic-gradient(from 0deg, #ff2d78 0deg 20deg, #2b0a3d 20deg 40deg);
+    box-shadow: 0 0 24px rgba(255,45,120,.55); animation: spin linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .bar-wrap { width: min(420px, 90%); height: 14px; margin: 8px auto; background: #33254f; border-radius: 7px; overflow: hidden; }
+  .bar { height: 100%; background: linear-gradient(90deg, #ff5da2, #7b2ff7); transition: width .5s; }
+  button { padding: 10px 18px; margin: 4px; border-radius: 999px; border: 1px solid #6b4fa1;
+    background: #241640; color: #f5eefc; cursor: pointer; font-size: 15px; }
+  button.selected { background: #ff2d78; border-color: #ff2d78; }
+  button.cmd { background: #7b2ff7; border-color: #7b2ff7; }
+  .line { font-size: 18px; min-height: 2.2em; margin-top: 16px; line-height: 1.7; }
+  .note { color: #b9a8d9; font-size: 12px; }
+</style>
+
+<h1>🌀 催眠アプリ ver.2.0（Rails版）🌀</h1>
+<p class="note">フィクション専用ゲーム／登場人物は全員架空の成人です</p>
+
+<h2>ターゲットを選んでね</h2>
+<div>
+  <% @characters.each_with_index do |char, i| %>
+    <%= button_to char[:name], select_target_path, params: { target: i },
+          class: ("selected" if @target == i) %>
+  <% end %>
+</div>
+
+<% spin_sec = [7 - @depth * 0.06, 0.6].max %>
+<div class="spiral" style="animation-duration: <%= spin_sec %>s"></div>
+
+<div>催眠深度 <%= @depth %>% ／ ステージ：<%= @stage %></div>
+<div class="bar-wrap"><div class="bar" style="width: <%= @depth %>%"></div></div>
+
+<div>
+  <% @commands.each do |key, cmd| %>
+    <%= button_to cmd[:label], command_path, params: { command: key }, class: "cmd" %>
+  <% end %>
+  <%= button_to "リセット", reset_path %>
+</div>
+
+<div class="line">
+  <% if @target %>
+    <strong><%= @characters[@target][:name] %></strong><br>
+    <%= @line %>
+    <% if @depth >= 100 %>
+      <br>― 催眠完了。あとは物語の中でどうするか、キミ次第♡
+    <% end %>
+  <% else %>
+    ターゲットを選ぶと物語が始まるよ…
+  <% end %>
+</div>
